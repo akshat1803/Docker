@@ -1,0 +1,23 @@
+services:
+  server:
+    build: ./server
+    command: npx nodemon src/index.js
+    volumes:
+      - ./server:/app
+      - /app/node_modules        # shield container's node_modules from host mount
+    environment:
+      - MONGO_URI=${MONGO_URI}   # set in .env, e.g. your Atlas connection string
+    ports:
+      - "5000:5000"
+
+  client:
+    image: node:20-alpine
+    working_dir: /app
+    command: sh -c "npm install && npm run dev"
+    volumes:
+      - ./client:/app
+      - /app/node_modules
+    ports:
+      - "5173:5173"
+    depends_on:
+      - server
